@@ -15,9 +15,11 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "kwickbill",
-      // manual setup: npx wrangler d1 create kwickbill → paste the id it prints
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      // database_id is intentionally omitted: wrangler resolves the database
+      // by name and creates it on deploy if it's missing (no placeholder ids,
+      // which break CI deploys with error 10181). Paste an id here only to
+      // pin a specific database (npx wrangler d1 create kwickbill prints one).
+      "database_name": "kwickbill"
     }
   ],
   // No vars needed for the starter: APP_BASE_URL falls back to the request

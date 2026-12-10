@@ -73,9 +73,8 @@ console.log(`
   Done. Next steps:
 
     cd ${target}
-    npx wrangler d1 create kwickbill        # paste the printed id into wrangler.jsonc (database_id)
     npx wrangler secret put ADMIN_PASSWORD # admin login until you set up Cloudflare Access
-    npm run deploy                         # migrates the database, deploys to workers.dev
+    npm run deploy                         # creates the D1 database if needed, migrates, deploys to workers.dev
 
   Local development instead:
 

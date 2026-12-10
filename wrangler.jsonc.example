@@ -18,7 +18,9 @@
     {
       "binding": "DB",
       "database_name": "kwickbill",
-      // npx wrangler d1 create kwickbill → paste the id it prints
+      // Optional: omit database_id and wrangler resolves/creates the database
+      // by name at deploy time. To pin a specific one: npx wrangler d1 create
+      // kwickbill → paste the id it prints here.
       "database_id": "YOUR_D1_DATABASE_ID"
     }
   ],

@@ -10,7 +10,7 @@ npm create kwickbill my-books   # or pick a directory
 ```
 
 Downloads the latest KwickBill, installs dependencies, starts a fresh git history, and prints
-the three-step deploy (create a D1 database, set an admin password, `npm run deploy`).
+the two-step deploy (set an admin password, `npm run deploy` — which creates the D1 database).
 
 No dependencies; needs Node 18+ and `tar` (preinstalled on macOS, Linux, and Windows 10+).
 

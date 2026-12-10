@@ -108,16 +108,38 @@ Paid plan to send to arbitrary recipients (your clients).
 Prefer the CLI over the deploy button? `npm create kwickbill` scaffolds a fresh copy — repo
 downloaded, dependencies installed, fresh git history — and prints these same steps.
 
+### Deploy from the Cloudflare dashboard (Git integration)
+
+Connecting this repo to a Worker in the Cloudflare dashboard (Workers & Pages → Create →
+Worker → Import a repository) works out of the box:
+
+1. Set the **Deploy command** to `npm run deploy` (Build command: `npm ci`). The default
+   `npx wrangler deploy` also works, but `npm run deploy` additionally provisions the D1
+   database and applies migrations — which the app needs on first run.
+2. Deploy. The first deploy creates the `kwickbill` D1 database automatically and runs the
+   migrations — there is no `database_id` to paste.
+3. Set the `ADMIN_PASSWORD` secret (Worker → Settings → Variables and Secrets), then open
+   `/admin` and finish the setup wizard.
+
+Deploying an older revision failed with *"D1 binding 'DB' references database
+'00000000-0000-0000-0000-000000000000' which was not found [code 10181]"*? That placeholder-id
+bug is fixed — trigger the deployment again.
+
 ### 1. Create the database and config
 
 The checked-in `wrangler.jsonc` is a zero-config starter (workers.dev, request-derived URLs).
 `wrangler.jsonc.example` shows the full production shape — custom domain, Access, Cloudflare
 email binding, staging — to graft in as you upgrade.
 
+The D1 binding needs **no `database_id`**: wrangler resolves the database by `database_name`
+and creates it on first deploy (`npm run deploy` runs `scripts/ensure-d1.mjs` first, so the
+migrations work before the database exists). To pin a specific database instead, create one
+and paste the printed id into `wrangler.jsonc`:
+
 ```sh
 npm install
-npx wrangler d1 create kwickbill   # paste the printed id into wrangler.jsonc (database_id)
 npx wrangler types
+npx wrangler d1 create kwickbill   # optional — only to pin the id manually
 npm run db:migrate:remote         # deploy scripts also run this automatically
 ```
 

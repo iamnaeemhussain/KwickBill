@@ -10,6 +10,8 @@ type Props = {
   settings: Settings;
   justPaid: boolean;
   canceled: boolean;
+  /** Uploaded /logo or the settings logo URL — see resolveLogoSrc. */
+  logoSrc: string | null;
   /** Active provider payment that didn't match the invoice — checkout is suppressed (see awaitingPaymentReview) */
   underReview?: boolean;
   /** Which payment providers have credentials configured — unconfigured buttons are hidden. */
@@ -35,7 +37,7 @@ export function DraftHold({ invoice, settings }: { invoice: InvoiceWithClient; s
   );
 }
 
-export function PublicInvoice({ invoice, items, settings, justPaid, underReview, providers }: Props) {
+export function PublicInvoice({ invoice, items, settings, justPaid, underReview, providers, logoSrc }: Props) {
   const cur = invoice.currency;
   const tag = resolveLocale(settings.locale, invoice.client_locale);
   const t = getStrings(tag);
@@ -59,6 +61,8 @@ export function PublicInvoice({ invoice, items, settings, justPaid, underReview,
       <div class="pay-card card">
         <div class="page-head">
           <div>
+            {/* Decorative: the business name sits right below it. */}
+            {logoSrc ? <img class="page-logo" src={logoSrc} alt="" /> : null}
             <h1 class="page-title">{settings.business_name || t.invoice}</h1>
             {settings.business_address ? <p class="pay-biz-address muted">{settings.business_address}</p> : null}
             {settings.business_email ? <p class="pay-biz-address muted">{settings.business_email}</p> : null}

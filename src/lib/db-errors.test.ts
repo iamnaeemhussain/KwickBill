@@ -18,6 +18,12 @@ describe('isSchemaMissingError', () => {
     expect(isSchemaMissingError('D1_ERROR: no such table: clients')).toBe(true);
   });
 
+  it('recognizes missing-schema errors from queries.ts', () => {
+    expect(isSchemaMissingError(new Error('settings row missing — migration not applied?'))).toBe(
+      true
+    );
+  });
+
   it('ignores unrelated errors', () => {
     expect(isSchemaMissingError(new Error('network down'))).toBe(false);
     expect(isSchemaMissingError(undefined)).toBe(false);

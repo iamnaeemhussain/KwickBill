@@ -7,5 +7,5 @@
  */
 export function isSchemaMissingError(err: unknown): boolean {
   const text = err instanceof Error ? `${err.name}: ${err.message}` : String(err ?? '');
-  return /no such (table|column)/i.test(text);
+  return /no such (table|column)|migration not applied/i.test(text);
 }

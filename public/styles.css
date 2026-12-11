@@ -305,6 +305,16 @@ h2 {
   margin: 0;
 }
 
+.page-logo {
+  display: block;
+  max-height: 56px;
+  max-width: 220px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  margin-bottom: 10px;
+}
+
 .actions {
   display: flex;
   gap: 10px;

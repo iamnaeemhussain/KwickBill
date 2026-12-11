@@ -14,6 +14,7 @@ import {
   updateLastSeenOrigin,
 } from '../db/queries';
 import { isLocalRequest } from '../lib/admin-auth';
+import { resolveLogoSrc } from '../lib/logo';
 import { createCheckoutSession } from '../services/stripe';
 import { captureOrder, createOrder } from '../services/paypal';
 import { generateInvoicePdf, pdfResponse } from '../services/pdf';
@@ -62,10 +63,11 @@ pay.get('/:token', async (c) => {
       recordInvoiceView(c.env.DB, invoice.id, view.geo).catch((e) => console.error('view tracking failed', e))
     );
   }
-  const [items, settings, payments] = await Promise.all([
+  const [items, settings, payments, logo] = await Promise.all([
     getInvoiceItems(c.env.DB, invoice.id),
     getSettings(c.env.DB),
     getPayments(c.env.DB, invoice.id),
+    getLogo(c.env.DB),
   ]);
   // Keep the traffic-derived origin fresh for cron-built pay links (writes
   // only when it changes — effectively once per deployment hostname).
@@ -82,6 +84,7 @@ pay.get('/:token', async (c) => {
       invoice={invoice}
       items={items}
       settings={settings}
+      logoSrc={resolveLogoSrc(!!logo, settings.logo_url)}
       justPaid={c.req.query('paid') === '1'}
       canceled={c.req.query('canceled') === '1'}
       underReview={underReview}
@@ -95,15 +98,17 @@ pay.get('/:token', async (c) => {
 pay.get('/:token/print', async (c) => {
   const invoice = await getInvoiceByToken(c.env.DB, c.req.param('token'));
   if (!invoice) return c.notFound();
-  const [items, settings] = await Promise.all([
+  const [items, settings, logo] = await Promise.all([
     getInvoiceItems(c.env.DB, invoice.id),
     getSettings(c.env.DB),
+    getLogo(c.env.DB),
   ]);
   return c.html(
     <PrintInvoice
       invoice={invoice}
       items={items}
       settings={settings}
+      logoSrc={resolveLogoSrc(!!logo, settings.logo_url)}
       payUrl={`${c.env.APP_BASE_URL}/pay/${invoice.public_token}`}
     />
   );

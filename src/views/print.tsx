@@ -13,11 +13,14 @@ export function PrintInvoice({
   items,
   settings,
   payUrl,
+  logoSrc,
 }: {
   invoice: InvoiceWithClient;
   items: InvoiceItem[];
   settings: Settings;
   payUrl: string;
+  /** Uploaded /logo or the settings logo URL — see resolveLogoSrc. */
+  logoSrc: string | null;
 }) {
   const cur = invoice.currency;
   const tag = resolveLocale(settings.locale, invoice.client_locale);
@@ -100,6 +103,7 @@ body {
   position: relative;
 }
 .biz { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.biz-logo { display: block; max-height: 52px; max-width: 220px; width: auto; height: auto; object-fit: contain; margin-bottom: 10px; }
 .biz-name {
   font-family: 'Fraunces', Georgia, serif;
   font-size: 26px;
@@ -225,7 +229,11 @@ tr { break-inside: avoid; }
           {stamp ? <span class={`stamp stamp-${invoice.status}`}>{stamp}</span> : null}
 
           <header class="biz">
-            <h1 class="biz-name">{settings.business_name}</h1>
+            <div>
+              {/* Decorative: the business name sits right below it. */}
+              {logoSrc ? <img class="biz-logo" src={logoSrc} alt="" /> : null}
+              <h1 class="biz-name">{settings.business_name}</h1>
+            </div>
             <div class="biz-contact">
               {settings.business_address}
               {settings.business_email ? `\n${settings.business_email}` : ''}

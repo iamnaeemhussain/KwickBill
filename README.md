@@ -313,8 +313,10 @@ hostname, and sandbox provider credentials — so fake money can never reach you
 
 ### Uptime monitoring (optional)
 
-`GET /health` returns 200 only when the Worker and D1 both answer — point any external monitor
-at it. If you firewall datacenter ASNs, exempt this path.
+`GET /health` returns 200 only when the Worker answers, D1 answers, **and the migrations have
+been applied** (a fresh deployment that skipped `npm run deploy` reports `unmigrated` with
+instructions). Point any external monitor at it. If you firewall datacenter ASNs, exempt this
+path.
 
 ## Languages
 

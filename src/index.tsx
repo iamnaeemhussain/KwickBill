@@ -22,7 +22,7 @@ import { processEmailOutbox } from './services/outbox';
 import { LOGIN_MAX_ATTEMPTS, LOGIN_WINDOW_MINUTES, MAX_OUTBOX_ATTEMPTS } from './lib/outbox';
 import { generateInvoicePdf, pdfResponse } from './services/pdf';
 import { sendErrorAlert } from './services/email';
-import { NotFoundPage } from './views/error';
+import { NotFoundPage, SchemaMissingPage } from './views/error';
 import { AuthSetupPage, LoginPage } from './views/admin/login';
 import {
   authMode,
@@ -33,6 +33,7 @@ import {
   timingSafeEqual,
 } from './lib/admin-auth';
 import { resolveBaseUrl } from './lib/base-url';
+import { isSchemaMissingError } from './lib/db-errors';
 import { deleteCookie, setCookie } from 'hono/cookie';
 import { bodyLimit } from 'hono/body-limit';
 
@@ -129,7 +130,14 @@ app.get('/health', async (c) => {
   c.header('Cache-Control', 'no-store');
   c.header('X-Robots-Tag', 'noindex');
   try {
-    await c.env.DB.prepare('SELECT 1').first();
+    // sqlite_master always exists, so this both proves D1 answers and tells us
+    // whether the migrations have been applied at all.
+    const migrated = await c.env.DB.prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'settings'"
+    ).first();
+    if (!migrated) {
+      return c.text('unmigrated — run `npm run deploy` or `npm run db:migrate:remote`', 503);
+    }
     return c.text('ok');
   } catch (e) {
     console.error('health check failed', e);
@@ -200,10 +208,18 @@ app.notFound((c) => {
 });
 
 // Unhandled errors: log, alert the business email (fire-and-forget), 500.
+// A never-migrated database is the one failure the operator can fix in a
+// minute — show setup instructions for it instead of a generic 500.
 app.onError((err, c) => {
   console.error('unhandled error', c.req.path, err);
+  if (isSchemaMissingError(err)) {
+    return c.html(<SchemaMissingPage />, 500);
+  }
   c.executionCtx.waitUntil(sendErrorAlert(c.env, c.env.DB, err, c.req.path));
-  return c.text('Something went wrong. The error has been reported.', 500);
+  return c.text(
+    'Something went wrong. The error has been reported. Details: Cloudflare dashboard → Workers & Pages → kwickbill → Observability → Real-time logs.',
+    500
+  );
 });
 
 export default {
